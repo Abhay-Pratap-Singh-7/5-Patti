@@ -1,0 +1,5 @@
+{
+  "name": "5 Patti Multiplayer",
+  "description": "A strategic multiplayer turn-based card game where the goal is to minimize your hand sum. Features real-time gameplay, 10-round matches, and strict scoring rules.",
+  "requestFramePermissions": []
+}
