@@ -238,12 +238,12 @@ export default function App() {
           </div>
         </div>
 
-        <div className="hidden md:flex items-center gap-8 bg-white px-6 py-2 rounded-full shadow-sm border border-slate-200">
-          <div className="text-center">
+        <div className="flex items-center gap-3 md:gap-8 bg-white/80 backdrop-blur-sm md:bg-white px-4 md:px-6 py-2 rounded-full shadow-sm border border-slate-200">
+          <div className="hidden sm:block text-center">
             <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Room</p>
             <p className="text-sm font-black tracking-tight">{gameState.id}</p>
           </div>
-          <div className="h-6 w-px bg-slate-200" />
+          <div className="hidden sm:block h-6 w-px bg-slate-200" />
           <div className="text-center">
             <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Turn</p>
             <p className="text-sm font-bold text-blue-600">{gameState.players[gameState.currentTurnIndex].name}</p>
@@ -274,8 +274,8 @@ export default function App() {
         </AnimatePresence>
 
         {/* Action Log / Current Turn */}
-        <div className="absolute top-4 right-8 z-20 flex flex-col items-end gap-3 hidden lg:flex">
-          <div className="bg-white border border-slate-200 px-4 py-2 rounded-full shadow-sm text-xs font-medium text-slate-500">
+        <div className="absolute top-2 sm:top-4 right-2 sm:right-8 z-20 flex flex-col items-end gap-2 sm:gap-3">
+          <div className="bg-white/90 backdrop-blur-sm border border-slate-200 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full shadow-sm text-[10px] sm:text-xs font-medium text-slate-500 max-w-[150px] sm:max-w-none truncate">
             {gameState.lastAction}
           </div>
           
@@ -284,15 +284,15 @@ export default function App() {
             initial={{ y: -10, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             className={cn(
-              "px-5 py-3 rounded-2xl border shadow-sm flex items-center gap-3 transition-colors",
-              isMyTurn ? "bg-slate-800 border-slate-700 text-white shadow-md" : "bg-white border-slate-200 text-slate-800"
+              "px-3 sm:px-5 py-2 sm:py-3 rounded-xl sm:rounded-2xl border shadow-sm flex items-center gap-2 sm:gap-3 transition-colors",
+              isMyTurn ? "bg-slate-800 border-slate-700 text-white shadow-md" : "bg-white/90 backdrop-blur-sm border-slate-200 text-slate-800"
             )}
           >
             <div>
-              <p className={cn("text-[9px] uppercase font-bold tracking-wider", isMyTurn ? "opacity-70" : "text-slate-400")}>
+              <p className={cn("text-[8px] sm:text-[9px] uppercase font-bold tracking-wider leading-none", isMyTurn ? "opacity-70" : "text-slate-400")}>
                 {isMyTurn ? "Your Turn" : `${gameState.players[gameState.currentTurnIndex].name}'s Turn`}
               </p>
-              <p className="text-sm font-bold mt-0.5">
+              <p className="text-xs sm:text-sm font-bold mt-1 leading-none">
                 {isMyTurn 
                   ? (gameState.turnPhase === 'draw' ? "Pick a card" : "Discard card(s)") 
                   : (gameState.turnPhase === 'draw' ? "Picking..." : "Discarding...")
@@ -337,11 +337,11 @@ export default function App() {
               return (
                 <div 
                    key={player.id} 
-                   className="absolute flex flex-col md:flex-row items-center md:items-end gap-4 md:gap-8 z-30 w-full max-w-4xl px-4 justify-center"
+                   className="absolute flex flex-col md:flex-row items-center md:items-end gap-3 sm:gap-4 md:gap-8 z-30 w-full max-w-4xl px-4 justify-center"
                    style={{ left: '50%', bottom: '2%', transform: 'translateX(-50%)' }}
                 >
-                  <div className="bg-white/80 backdrop-blur-sm border border-slate-200 px-8 py-2 md:w-64 rounded-full shadow-sm flex items-center justify-center gap-3 md:mb-6 hidden md:flex">
-                    <p className="text-xs font-bold text-slate-800 text-center">Sum: {calculateHandSum(player.hand)}</p>
+                  <div className="bg-slate-800/90 backdrop-blur-sm border border-slate-700 px-6 sm:px-8 py-2 md:w-64 rounded-full shadow-lg flex items-center justify-center gap-3 md:mb-6">
+                    <p className="text-xs font-bold text-white text-center">HAND SUM: {calculateHandSum(player.hand)}</p>
                   </div>
 
                   <div className="flex -space-x-4 sm:space-x-2 md:space-x-3 relative">
@@ -372,16 +372,11 @@ export default function App() {
                     </button>
                     <button 
                       onClick={handleShow}
-                      disabled={!isMyTurn || gameState.turnsCompletedInRound < gameState.players.length * 2}
+                      disabled={!isMyTurn || gameState.turnPhase !== 'discard' || gameState.turnsCompletedInRound < gameState.players.length * 2}
                       className="px-4 py-2 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed text-slate-800 text-[11px] sm:text-sm font-bold rounded-full transition-all flex items-center justify-center gap-1.5 shadow-sm border border-slate-200"
                     >
                       <Trophy className="w-3.5 h-3.5 text-amber-500" /> Show
                     </button>
-                    
-                    {/* Mobile Only Stats */}
-                    <div className="col-span-2 md:hidden bg-white/60 backdrop-blur-sm border border-slate-200 px-3 py-1.5 rounded-full shadow-sm flex items-center justify-center gap-1.5">
-                       <span className="text-[11px] font-black tracking-tight text-slate-700">HAND SUM: {calculateHandSum(player.hand)}</span>
-                    </div>
                   </div>
                 </div>
               );
@@ -422,15 +417,15 @@ export default function App() {
           })}
 
           {/* Center Piles */}
-          <div className="absolute top-[35%] lg:top-[40%] left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-12 lg:gap-20 z-10 w-full max-w-md justify-center">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-4 sm:gap-8 lg:gap-20 z-10 w-full max-w-6xl justify-center scale-90 sm:scale-100">
             {/* Draw Pile */}
             <div className="flex flex-col items-center gap-3">
               <button 
                 onClick={() => handleDraw('deck')}
                 disabled={!isMyTurn || gameState.turnPhase !== 'draw' || gameState.status !== 'playing'}
                 className={cn(
-                  "w-16 h-24 sm:w-24 sm:h-36 md:w-28 md:h-40 bg-white shadow-md flex items-center justify-center transition-all relative border-[3px] sm:border-[5px] border-white rounded-lg sm:rounded-xl",
-                  isMyTurn && gameState.turnPhase === 'draw' && "hover:-translate-y-2 cursor-pointer ring-4 ring-slate-100 shadow-xl",
+                  "w-16 h-24 sm:w-24 sm:h-36 md:w-28 md:h-40 bg-white shadow-none flex items-center justify-center transition-all relative border-[3px] sm:border-[5px] border-white rounded-lg sm:rounded-xl",
+                  isMyTurn && gameState.turnPhase === 'draw' && "hover:-translate-y-2 cursor-pointer ring-4 ring-slate-100 shadow-none",
                   "disabled:opacity-80 disabled:cursor-not-allowed"
                 )}
               >
@@ -440,7 +435,7 @@ export default function App() {
                       key={card.id}
                       layoutId={card.id}
                       transition={{ duration: 0.5, ease: "easeInOut" }}
-                      className="absolute inset-0 bg-white shadow-sm flex items-center justify-center p-[2px] border-[5px] border-white rounded-xl"
+                      className="absolute inset-0 bg-white shadow-none flex items-center justify-center p-[2px] border-[5px] border-white rounded-xl"
                       style={{ zIndex: i }}
                     >
                       <CardView card={card} faceDown />
@@ -496,6 +491,42 @@ export default function App() {
                 )}
               </button>
               <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Discard</span>
+            </div>
+
+            {/* Pending Discard Pile */}
+            <div className="flex flex-col items-center gap-3">
+              <div className="w-16 h-24 sm:w-24 sm:h-36 md:w-28 md:h-40 relative flex items-center justify-center border-[3px] sm:border-[5px] border-slate-200/50 bg-white/30 rounded-lg sm:rounded-xl pointer-events-none">
+                {gameState.pendingDiscard && gameState.pendingDiscard.length > 0 ? (
+                  <div className="relative w-full h-full">
+                    {gameState.pendingDiscard.map((card, i) => {
+                      const hash = card.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+                      const rot = (hash % 20) - 10;
+                      const offX = (hash % 10) - 5;
+                      const offY = (hash % 10) - 5;
+                      
+                      return (
+                        <motion.div
+                          key={card.id}
+                          layoutId={card.id}
+                          transition={{ duration: 0.5, ease: "easeInOut" }}
+                          className="absolute inset-0 p-[2px] bg-white shadow-md border-[5px] border-amber-200 rounded-xl"
+                          style={{
+                            rotate: rot,
+                            x: offX,
+                            y: offY,
+                            zIndex: i
+                          }}
+                        >
+                          <CardView card={card} />
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <span className="text-slate-300 text-[10px] md:text-xs font-bold tracking-widest uppercase">Empty</span>
+                )}
+              </div>
+              <span className="text-[10px] font-bold text-amber-500 uppercase tracking-widest text-center whitespace-nowrap leading-tight">Just<br/>Discarded</span>
             </div>
           </div>
         </div>

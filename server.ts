@@ -39,10 +39,11 @@ async function startServer() {
           roundNumber: 1,
           totalRounds: 10,
           status: "waiting",
-          turnPhase: "draw",
+          turnPhase: "discard",
           turnsCompletedInRound: 0,
           showCallerId: null,
           lastAction: "Waiting for players...",
+          pendingDiscard: [],
         };
       }
 
@@ -95,13 +96,29 @@ async function startServer() {
           game.discardPile = [topDiscard];
         }
       } else {
+        // Discard source
         drawnCard = game.discardPile.pop();
+
+        if (!drawnCard) {
+          return; // No valid card to draw from discard
+        }
       }
 
       if (drawnCard) {
         currentPlayer.hand.push(drawnCard);
+        
+        // Move pending discard to discard pile
+        if (game.pendingDiscard && game.pendingDiscard.length > 0) {
+          game.discardPile.push(...game.pendingDiscard);
+        }
+        
+        // Next turn
+        game.currentTurnIndex = (game.currentTurnIndex + 1) % game.players.length;
+        game.turnsCompletedInRound++;
         game.turnPhase = "discard";
+        game.pendingDiscard = [];
         game.lastAction = `${currentPlayer.name} drew from ${source}`;
+        
         io.to(roomId).emit("game_state", game);
       }
     });
@@ -121,13 +138,11 @@ async function startServer() {
       const allSameRank = cardsToDiscard.every(c => c.rank === firstRank);
       if (!allSameRank) return;
 
-      // Remove from hand, add to discard
+      // Remove from hand, add to pendingDiscard temporarily
       currentPlayer.hand = currentPlayer.hand.filter(c => !cardIds.includes(c.id));
-      game.discardPile.push(...cardsToDiscard);
+      game.pendingDiscard = cardsToDiscard;
 
-      // Next turn
-      game.currentTurnIndex = (game.currentTurnIndex + 1) % game.players.length;
-      game.turnsCompletedInRound++;
+      // Now phase is draw
       game.turnPhase = "draw";
       game.lastAction = `${currentPlayer.name} discarded ${cardsToDiscard.length} card(s)`;
       
@@ -136,7 +151,7 @@ async function startServer() {
 
     socket.on("show_cards", (roomId: string) => {
       const game = games[roomId];
-      if (!game || game.status !== "playing") return;
+      if (!game || game.status !== "playing" || game.turnPhase !== "discard") return;
 
       const currentPlayer = game.players[game.currentTurnIndex];
       if (currentPlayer.id !== socket.id) return;
@@ -214,9 +229,10 @@ async function startServer() {
     game.deck = createDeck();
     game.discardPile = [];
     game.status = "playing";
-    game.turnPhase = "draw";
+    game.turnPhase = "discard";
     game.turnsCompletedInRound = 0;
     game.showCallerId = null;
+    game.pendingDiscard = [];
     game.currentTurnIndex = (game.roundNumber - 1) % game.players.length; // Rotate starting player
 
     // Deal 5 cards to each player

@@ -30,6 +30,7 @@ export interface GameState {
   turnsCompletedInRound: number;
   showCallerId: string | null;
   lastAction: string;
+  pendingDiscard: Card[];
 }
 
 export const CARD_VALUES: Record<Rank, number> = {
