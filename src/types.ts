@@ -15,6 +15,8 @@ export interface Player {
   score: number;
   roundScores: number[];
   isReady: boolean;
+  tricksWon: number;
+  currentCall: number;
 }
 
 export interface GameState {
@@ -31,6 +33,11 @@ export interface GameState {
   showCallerId: string | null;
   lastAction: string;
   pendingDiscard: Card[];
+  gameType: '5patti' | 'lakdi';
+  roundStatus: 'bidding' | 'playing' | 'round_end' | 'game_end';
+  currentTrick: { playerId: string; card: Card }[];
+  trickLeaderIndex: number;
+  lastTrickWinnerId: string | null;
 }
 
 export const CARD_VALUES: Record<Rank, number> = {
