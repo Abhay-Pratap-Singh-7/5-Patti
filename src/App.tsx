@@ -7,13 +7,12 @@ import {
   Play, 
   RotateCcw, 
   ArrowRight, 
-  Hand, 
   Layers, 
   Info,
   CheckCircle2,
   XCircle
 } from 'lucide-react';
-import { GameState, Card, Player } from './types';
+import { GameState, Card } from './types';
 import { cn } from './lib/utils';
 import { calculateHandSum, getCardImageUrl } from './gameUtils';
 
@@ -92,17 +91,13 @@ export default function App() {
       if (prev.length > 0) {
         const firstCard = currentPlayer.hand.find(c => c.id === prev[0]);
         if (firstCard && firstCard.rank !== card.rank) {
-          return [cardId];
+          return [cardId]; // Select only the new card if rank doesn't match
         }
       }
       
       return [...prev, cardId];
     });
   };
-
-  const me = useMemo(() => {
-    return gameState?.players.find(p => p.id === socket.id);
-  }, [gameState]);
 
   const isMyTurn = useMemo(() => {
     if (!gameState) return false;
@@ -111,67 +106,66 @@ export default function App() {
 
   if (!isJoined) {
     return (
-      <div className="h-screen flex items-center justify-center p-4 bg-[#020617] overflow-hidden">
+      <div className="h-screen flex items-center justify-center p-4 bg-slate-50 overflow-hidden">
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-md p-8 rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl"
+          className="w-full max-w-md p-8 rounded-[32px] bg-white border border-slate-200 shadow-xl"
         >
           <div className="flex flex-col items-center mb-8">
-            <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-blue-900/20">
-              <Layers className="text-white w-8 h-8" />
+            <div className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mb-4 shadow-sm border border-slate-200">
+              <Layers className="text-slate-800 w-8 h-8" />
             </div>
-            <h1 className="text-4xl font-display font-bold text-white mb-2">5 Patti</h1>
-            <p className="text-slate-400 text-center">Multiplayer Strategic Card Game</p>
+            <h1 className="text-4xl font-bold text-slate-800 tracking-tight mb-2">5 Patti</h1>
+            <p className="text-slate-500 text-sm font-medium">Multiplayer Strategic Card Game</p>
           </div>
 
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-mono uppercase tracking-wider text-slate-500 mb-1.5 ml-1">Your Name</label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5 ml-1">Your Name</label>
               <input 
                 type="text" 
                 value={playerName}
                 onChange={(e) => setPlayerName(e.target.value)}
                 placeholder="Enter your name"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-800 font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300 transition-all shadow-inner"
               />
             </div>
             <div>
-              <label className="block text-xs font-mono uppercase tracking-wider text-slate-500 mb-1.5 ml-1">Room ID (Optional)</label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5 ml-1">Room ID (Optional)</label>
               <input 
                 type="text" 
                 value={roomId}
                 onChange={(e) => setRoomId(e.target.value.toUpperCase())}
                 placeholder="Leave blank for new room"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-800 font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300 transition-all shadow-inner"
               />
             </div>
             <button 
               onClick={handleJoin}
               disabled={!playerName.trim()}
-              className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-blue-900/20 flex items-center justify-center gap-2"
+              className="w-full bg-slate-800 hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-4 rounded-xl transition-all shadow-md flex items-center justify-center gap-2 mt-2"
             >
-              <Play className="w-5 h-5" />
-              Join Game
+              <Play className="w-4 h-4" /> Join Match
             </button>
           </div>
 
-          <div className="mt-8 pt-6 border-t border-slate-800">
-            <h3 className="text-xs font-mono uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+          <div className="mt-8 pt-6 border-t border-slate-100">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
               <Info className="w-3 h-3" /> Quick Rules
             </h3>
-            <ul className="text-sm text-slate-400 space-y-2">
+            <ul className="text-sm text-slate-500 font-medium space-y-2">
               <li className="flex items-start gap-2">
-                <span className="text-blue-500 font-bold">•</span>
-                Goal: Minimize your hand sum.
+                <span className="text-slate-800 font-bold">•</span>
+                Goal: Minimize your hand sum to win.
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-blue-500 font-bold">•</span>
-                Joker = -1, Ace = 1, 5 = 0.
+                <span className="text-slate-800 font-bold">•</span>
+                Joker = -1, Ace = 1, Number 5 = 0.
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-blue-500 font-bold">•</span>
-                Draw 1, Discard 1 or more of same rank.
+                <span className="text-slate-800 font-bold">•</span>
+                Draw 1, Discard 1 or more of the same rank.
               </li>
             </ul>
           </div>
@@ -184,35 +178,35 @@ export default function App() {
 
   if (gameState.status === 'waiting') {
     return (
-      <div className="h-screen flex items-center justify-center p-4 bg-[#020617] overflow-hidden">
+      <div className="h-screen flex items-center justify-center p-4 bg-slate-50 overflow-hidden">
         <div className="w-full max-w-2xl">
-          <div className="flex justify-between items-end mb-8">
+          <div className="flex justify-between items-end mb-8 pl-1">
             <div>
-              <h2 className="text-sm font-mono uppercase tracking-widest text-blue-500 mb-1">Room Code</h2>
-              <p className="text-4xl font-display font-bold text-white">{gameState.id}</p>
+              <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">Room Code</h2>
+              <p className="text-4xl font-black tracking-tight text-slate-800 drop-shadow-sm">{gameState.id}</p>
             </div>
             <div className="text-right">
-              <p className="text-sm font-mono text-slate-500 uppercase tracking-widest mb-1">Players</p>
-              <p className="text-2xl font-bold text-white">{gameState.players.length} / 8</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">Players</p>
+              <p className="text-2xl font-bold text-slate-800">{gameState.players.length} / 8</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
             {gameState.players.map((player, idx) => (
               <motion.div 
-                initial={{ opacity: 0, scale: 0.9 }}
+                initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 key={player.id}
-                className="bg-slate-900 border border-slate-800 p-4 rounded-xl flex items-center gap-4"
+                className="bg-white border border-slate-200 shadow-sm p-4 rounded-[20px] flex items-center gap-4"
               >
-                <div className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-blue-400 font-bold">
+                <div className="w-10 h-10 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600 font-bold shadow-inner">
                   {idx + 1}
                 </div>
                 <div className="flex-1">
-                  <p className="text-white font-medium">{player.name} {player.id === socket.id && "(You)"}</p>
-                  <p className="text-xs text-slate-500 uppercase tracking-tighter">Ready to play</p>
+                  <p className="text-slate-800 font-bold">{player.name} {player.id === socket.id && <span className="text-slate-400 font-medium text-xs">(You)</span>}</p>
+                  <p className="text-xs text-slate-400 font-medium">Ready to play</p>
                 </div>
-                <CheckCircle2 className="text-emerald-500 w-5 h-5" />
+                <CheckCircle2 className="text-slate-800 w-5 h-5 opacity-50" />
               </motion.div>
             ))}
           </div>
@@ -220,9 +214,9 @@ export default function App() {
           <button 
             onClick={handleStart}
             disabled={gameState.players.length < 2}
-            className="w-full bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-emerald-900/20 flex items-center justify-center gap-2"
+            className="w-full bg-slate-800 hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-5 rounded-2xl transition-all shadow-lg flex items-center justify-center gap-2"
           >
-            <Play className="w-5 h-5" />
+            <Play className="w-5 h-5 fill-current" />
             Start Match (10 Rounds)
           </button>
         </div>
@@ -231,46 +225,47 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen bg-[#020617] flex flex-col overflow-hidden">
-      <header className="p-1.5 border-b border-slate-800 flex justify-between items-center bg-slate-900/50 backdrop-blur-md sticky top-0 z-50 shrink-0">
-        <div className="flex items-center gap-2">
-          <div className="bg-blue-600 p-1.5 rounded-lg">
-            <Layers className="w-4 h-4 text-white" />
+    <div className="h-screen bg-slate-50 flex flex-col overflow-hidden text-slate-800">
+      {/* Sleek Minimal Header */}
+      <header className="p-3 px-6 flex justify-between items-center bg-transparent z-50 shrink-0">
+        <div className="flex items-center gap-3">
+          <div className="bg-white p-2 rounded-xl shadow-sm border border-slate-200">
+            <Layers className="w-5 h-5 text-slate-800" />
           </div>
           <div>
-            <h1 className="font-display font-bold text-base leading-tight">5 Patti</h1>
-            <p className="text-[8px] font-mono text-slate-500 uppercase tracking-widest">Round {gameState.roundNumber}</p>
+            <h1 className="font-bold text-lg leading-none tracking-tight">5 Patti</h1>
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Round {gameState.roundNumber} / {gameState.totalRounds}</p>
           </div>
         </div>
 
-        <div className="hidden md:flex items-center gap-4">
+        <div className="hidden md:flex items-center gap-8 bg-white px-6 py-2 rounded-full shadow-sm border border-slate-200">
           <div className="text-center">
-            <p className="text-[8px] font-mono text-slate-500 uppercase tracking-widest">Room</p>
-            <p className="text-xs font-bold text-white">{gameState.id}</p>
+            <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Room</p>
+            <p className="text-sm font-black tracking-tight">{gameState.id}</p>
           </div>
-          <div className="h-6 w-px bg-slate-800" />
+          <div className="h-6 w-px bg-slate-200" />
           <div className="text-center">
-            <p className="text-[8px] font-mono text-slate-500 uppercase tracking-widest">Turn</p>
-            <p className="text-xs font-bold text-blue-400">{gameState.players[gameState.currentTurnIndex].name}</p>
+            <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Turn</p>
+            <p className="text-sm font-bold text-blue-600">{gameState.players[gameState.currentTurnIndex].name}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="bg-slate-800 px-2 py-0.5 rounded-full flex items-center gap-1.5">
-            <Users className="w-3 h-3 text-slate-400" />
-            <span className="text-[10px] font-bold">{gameState.players.length}</span>
+          <div className="bg-white border border-slate-200 px-3 py-1.5 rounded-full shadow-sm flex items-center gap-2">
+            <Users className="w-4 h-4 text-slate-400" />
+            <span className="text-xs font-bold">{gameState.players.length}</span>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 relative overflow-hidden flex flex-col p-2 items-center justify-center min-h-0">
+      <main className="flex-1 relative overflow-hidden flex flex-col p-4 md:p-8 items-center justify-center min-h-0">
         <AnimatePresence>
           {error && (
             <motion.div 
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              className="absolute top-4 left-1/2 -translate-x-1/2 z-[100] bg-red-500 text-white px-6 py-3 rounded-full shadow-xl flex items-center gap-2 font-bold"
+              initial={{ opacity: 0, y: -20, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -20, scale: 0.9 }}
+              className="absolute top-4 left-1/2 -translate-x-1/2 z-[100] bg-red-50 border border-red-200 text-red-600 px-6 py-3 rounded-full shadow-lg flex items-center gap-2 font-bold text-sm"
             >
               <XCircle className="w-5 h-5" />
               {error}
@@ -278,105 +273,147 @@ export default function App() {
           )}
         </AnimatePresence>
 
-        {/* Action Log & Instructions */}
-        <div className="absolute top-4 right-4 w-80 z-10 space-y-3 hidden lg:block">
-          <div className="bg-slate-900/80 backdrop-blur border border-slate-800 p-3 rounded-xl shadow-lg">
-            <p className="text-[10px] font-mono text-slate-500 uppercase tracking-widest mb-1">Last Action</p>
-            <p className="text-sm text-slate-200">{gameState.lastAction}</p>
+        {/* Action Log / Current Turn */}
+        <div className="absolute top-4 right-8 z-20 flex flex-col items-end gap-3 hidden lg:flex">
+          <div className="bg-white border border-slate-200 px-4 py-2 rounded-full shadow-sm text-xs font-medium text-slate-500">
+            {gameState.lastAction}
           </div>
-
-          {/* Current Turn Instruction */}
+          
           <motion.div 
-            initial={{ x: 20, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
             key={gameState.currentTurnIndex + gameState.turnPhase}
+            initial={{ y: -10, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
             className={cn(
-              "p-4 rounded-xl border shadow-xl flex items-center gap-3",
-              isMyTurn ? "bg-blue-600 border-blue-400 text-white" : "bg-slate-800 border-slate-700 text-slate-300"
+              "px-5 py-3 rounded-2xl border shadow-sm flex items-center gap-3 transition-colors",
+              isMyTurn ? "bg-slate-800 border-slate-700 text-white shadow-md" : "bg-white border-slate-200 text-slate-800"
             )}
           >
-            <div className={cn(
-              "w-10 h-10 rounded-full flex items-center justify-center font-bold",
-              isMyTurn ? "bg-white text-blue-600" : "bg-slate-700 text-slate-400"
-            )}>
-              {isMyTurn ? <Play className="w-5 h-5 fill-current" /> : <Users className="w-5 h-5" />}
-            </div>
             <div>
-              <p className="text-xs font-mono uppercase tracking-widest opacity-70">
+              <p className={cn("text-[9px] uppercase font-bold tracking-wider", isMyTurn ? "opacity-70" : "text-slate-400")}>
                 {isMyTurn ? "Your Turn" : `${gameState.players[gameState.currentTurnIndex].name}'s Turn`}
               </p>
-              <p className="text-lg font-bold">
+              <p className="text-sm font-bold mt-0.5">
                 {isMyTurn 
                   ? (gameState.turnPhase === 'draw' ? "Pick a card" : "Discard card(s)") 
-                  : (gameState.turnPhase === 'draw' ? "Picking a card..." : "Discarding...")
+                  : (gameState.turnPhase === 'draw' ? "Picking..." : "Discarding...")
                 }
               </p>
             </div>
           </motion.div>
         </div>
 
-        {/* The Table */}
-        <div className="relative w-full max-w-3xl aspect-[21/9] lg:aspect-[16/9] max-h-[50vh] bg-[#065f46] rounded-[80px] border-[8px] border-[#2d2d2d] shadow-[inset_0_0_60px_rgba(0,0,0,0.6),0_15px_30px_rgba(0,0,0,0.5)] flex items-center justify-center">
+        {/* The Giant Clean Table */}
+        <div className="relative w-full max-w-6xl h-full max-h-[85vh] bg-slate-100/50 rounded-[60px] md:rounded-[100px] border border-slate-200 shadow-inner flex items-center justify-center">
           
           {/* Players around the table */}
           {gameState.players.map((player, idx) => {
-            const myIndex = gameState.players.findIndex(p => p.id === socket.id);
             const totalPlayers = gameState.players.length;
-            // Relative index so "Me" is always at the bottom (angle PI/2)
-            const relativeIdx = (idx - myIndex + totalPlayers) % totalPlayers;
-            
-            // Map relative index to angles
-            // 0 -> Bottom (PI/2)
-            // Then distribute others around
-            const angle = Math.PI / 2 + (relativeIdx * (2 * Math.PI / totalPlayers));
-            
-            const rx = 44; // horizontal radius %
-            const ry = 38; // vertical radius %
-            const x = 50 + rx * Math.cos(angle);
-            const y = 50 + ry * Math.sin(angle);
-
+            const myIndex = gameState.players.findIndex(p => p.id === socket.id);
+            const isMe = idx === myIndex;
             const isCurrent = gameState.currentTurnIndex === idx;
-            const isMe = player.id === socket.id;
 
+            let x = 50;
+            let y = 92; // Default for Me (bottom constraint)
+
+            if (!isMe) {
+              const relIdx = (idx - myIndex + totalPlayers) % totalPlayers;
+              const totalOthers = totalPlayers - 1;
+              let angle;
+              if (totalOthers === 1) {
+                angle = 1.5 * Math.PI; // Top
+              } else {
+                // distribute from PI (left) to 2*PI (right)
+                const ratio = (relIdx - 1) / (totalOthers - 1);
+                angle = Math.PI + ratio * Math.PI;
+              }
+              const rx = 42; 
+              const ry = 36; 
+              x = 50 + rx * Math.cos(angle);
+              y = 50 + ry * Math.sin(angle);
+            }
+
+            if (isMe) {
+              return (
+                <div 
+                   key={player.id} 
+                   className="absolute flex flex-col md:flex-row items-center md:items-end gap-4 md:gap-8 z-30 w-full max-w-4xl px-4 justify-center"
+                   style={{ left: '50%', bottom: '2%', transform: 'translateX(-50%)' }}
+                >
+                  <div className="bg-white/80 backdrop-blur-sm border border-slate-200 px-8 py-2 md:w-64 rounded-full shadow-sm flex items-center justify-center gap-3 md:mb-6 hidden md:flex">
+                    <p className="text-xs font-bold text-slate-800 text-center">Sum: {calculateHandSum(player.hand)}</p>
+                  </div>
+
+                  <div className="flex gap-2 md:gap-3 relative">
+                    {player.hand.map((card) => (
+                      <motion.div
+                        key={card.id}
+                        layoutId={card.id}
+                        animate={{ scale: 1 }}
+                        transition={{ duration: 0.5, ease: "easeInOut" }}
+                        onClick={() => toggleCardSelection(card.id)}
+                        className={cn(
+                          "relative w-20 h-32 sm:w-24 sm:h-36 md:w-28 md:h-40 lg:w-32 lg:h-48 transition-all duration-300 cursor-pointer bg-white shadow-md shrink-0 border-[5px] border-white rounded-xl",
+                          selectedCardIds.includes(card.id) && "-translate-y-6 shadow-xl ring-4 ring-slate-100"
+                        )}
+                      >
+                        <CardView card={card} />
+                      </motion.div>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-row md:flex-col gap-2 w-full md:w-auto justify-center md:mb-6">
+                    <button 
+                      onClick={handleDiscard}
+                      disabled={!isMyTurn || gameState.turnPhase !== 'discard' || selectedCardIds.length === 0}
+                      className="flex-1 md:flex-none px-5 py-3 bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-white text-sm font-bold rounded-full transition-all flex items-center justify-center gap-2 shadow-md"
+                    >
+                      <ArrowRight className="w-4 h-4" /> Discard ({selectedCardIds.length})
+                    </button>
+                    <button 
+                      onClick={handleShow}
+                      disabled={!isMyTurn || gameState.turnsCompletedInRound < gameState.players.length * 2}
+                      className="flex-1 md:flex-none px-5 py-3 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed text-slate-800 text-sm font-bold rounded-full transition-all flex items-center justify-center gap-2 shadow-sm"
+                    >
+                      <Trophy className="w-4 h-4 text-amber-500" /> Show
+                    </button>
+                    
+                    {/* Mobile Only Stats */}
+                    <div className="md:hidden flex-1 bg-white px-3 py-3 rounded-full shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap overflow-hidden">
+                       <span className="text-[10px] font-bold">Sum: {calculateHandSum(player.hand)}</span>
+                    </div>
+                  </div>
+                </div>
+              );
+            }
+
+            // Other Players rendering
             return (
               <div 
                 key={player.id}
-                className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-3"
+                className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-3 z-20"
                 style={{ left: `${x}%`, top: `${y}%` }}
               >
-                {/* Player Info Pill */}
                 <div className={cn(
-                  "px-2 py-1 rounded-full border transition-all flex items-center gap-1.5 z-20",
-                  isCurrent ? "bg-blue-600 border-blue-400 scale-105 shadow-md shadow-blue-500/50" : "bg-slate-900/90 border-slate-700"
+                  "px-4 py-2 rounded-full border bg-white flex items-center gap-2 transition-all shadow-sm",
+                  isCurrent ? "border-slate-800 ring-2 ring-slate-200 scale-105" : "border-slate-200"
                 )}>
-                  <div className="w-4 h-4 rounded-full bg-slate-800 flex items-center justify-center text-[8px] font-bold">
-                    {idx + 1}
-                  </div>
-                  <span className="text-[10px] font-bold whitespace-nowrap">
-                    {player.name} {isMe && "(You)"}
-                  </span>
-                  <div className="h-3 w-px bg-white/20" />
-                  <span className="text-[10px] font-mono">{player.score} pts</span>
+                  <span className="text-xs font-bold text-slate-800">{player.name}</span>
+                  <div className="h-3 w-px bg-slate-200" />
+                  <span className="text-xs font-medium text-slate-500">{player.score} pts</span>
                 </div>
 
-                {/* Hand Visualization */}
-                <div className="flex -space-x-4 h-12 items-center">
+                <div className="flex -space-x-4">
                   {player.hand.map((card, i) => (
                     <motion.div 
-                      key={card.id} 
-                      initial={{ scale: 0, rotate: -20 }}
-                      animate={{ scale: 1, rotate: (i - (player.hand.length - 1) / 2) * 10 }}
-                      className={cn(
-                        "w-8 h-11 rounded shadow-lg overflow-hidden flex items-center justify-center transition-all",
-                        isMe ? "bg-white" : "bg-blue-900 border border-blue-400/50"
-                      )}
-                    >
-                      {isMe ? (
-                        <CardView card={card} />
-                      ) : (
-                        <Layers className="w-3 h-3 text-blue-400/30" />
-                      )}
-                    </motion.div>
+                       key={card.id} 
+                       layoutId={card.id}
+                       animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.5, ease: "easeInOut" }}
+                        className="w-10 h-14 bg-white shadow-sm flex items-center justify-center transform transition-transform border-[3px] border-white rounded-md"
+                        style={{ transform: `rotate(${(i - (player.hand.length - 1) / 2) * 8}deg)` }}
+                      >
+                        <Layers className="w-4 h-4 text-slate-200" />
+                      </motion.div>
                   ))}
                 </div>
               </div>
@@ -384,167 +421,147 @@ export default function App() {
           })}
 
           {/* Center Piles */}
-          <div className="flex items-center gap-8 md:gap-12 z-10">
+          <div className="absolute top-[35%] lg:top-[40%] left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-12 lg:gap-20 z-10 w-full max-w-md justify-center">
             {/* Draw Pile */}
-            <div className="flex flex-col items-center gap-1">
+            <div className="flex flex-col items-center gap-3">
               <button 
                 onClick={() => handleDraw('deck')}
                 disabled={!isMyTurn || gameState.turnPhase !== 'draw' || gameState.status !== 'playing'}
                 className={cn(
-                  "w-16 h-24 md:w-20 md:h-28 rounded-lg transition-all relative group",
-                  isMyTurn && gameState.turnPhase === 'draw' && "cursor-pointer hover:scale-105",
+                  "w-24 h-36 md:w-28 md:h-40 bg-white shadow-md flex items-center justify-center transition-all relative",
+                  isMyTurn && gameState.turnPhase === 'draw' && "hover:-translate-y-2 cursor-pointer ring-4 ring-slate-100 shadow-xl",
                   "disabled:opacity-80 disabled:cursor-not-allowed"
                 )}
               >
-                {/* Stack effect */}
-                <div className="absolute inset-0 translate-x-1 translate-y-1 bg-blue-950 rounded-lg border border-blue-900/50" />
-                <div className="absolute inset-0 translate-x-0.5 translate-y-0.5 bg-blue-950 rounded-lg border border-blue-900/50" />
-                <div className={cn(
-                  "relative w-full h-full rounded-lg border-2 border-blue-400 bg-blue-900 flex items-center justify-center shadow-xl",
-                  isMyTurn && gameState.turnPhase === 'draw' && "border-blue-300 ring-4 ring-blue-500/30"
-                )}>
-                  <Layers className="text-blue-300/30 w-6 h-6" />
+                <div className="relative w-full h-full">
+                  {gameState.deck.map((card, i) => (
+                    <motion.div
+                      key={card.id}
+                      layoutId={card.id}
+                      transition={{ duration: 0.5, ease: "easeInOut" }}
+                      className="absolute inset-0 bg-white shadow-sm flex items-center justify-center p-[2px] border-[5px] border-white rounded-xl"
+                      style={{ zIndex: i }}
+                    >
+                      <CardView card={card} faceDown />
+                    </motion.div>
+                  ))}
+                </div>
+                <div className="absolute -bottom-3 right-3 bg-white text-xs font-bold px-3 py-1 rounded-full shadow-sm text-slate-600 z-50">
+                  {gameState.deck.length}
                 </div>
               </button>
-              <span className="text-[8px] font-mono text-white/60 uppercase tracking-widest bg-black/30 px-1.5 py-0.5 rounded">{gameState.deck.length} Cards</span>
+              <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Draw</span>
             </div>
 
             {/* Discard Pile */}
-            <div className="flex flex-col items-center gap-1">
+            <div className="flex flex-col items-center gap-3">
               <button 
                 onClick={() => handleDraw('discard')}
                 disabled={!isMyTurn || gameState.turnPhase !== 'draw' || gameState.status !== 'playing' || gameState.discardPile.length === 0}
                 className={cn(
-                  "w-16 h-24 md:w-20 md:h-28 rounded-lg transition-all relative",
-                  isMyTurn && gameState.turnPhase === 'draw' && gameState.discardPile.length > 0 && "cursor-pointer hover:scale-105",
+                  "w-24 h-36 md:w-28 md:h-40 transition-all relative bg-white shadow-md flex items-center justify-center",
+                  isMyTurn && gameState.turnPhase === 'draw' && gameState.discardPile.length > 0 && "hover:-translate-y-2 cursor-pointer ring-4 ring-slate-100 shadow-xl",
                   "disabled:opacity-80 disabled:cursor-not-allowed"
                 )}
               >
                 {gameState.discardPile.length > 0 ? (
-                  <div className={cn(
-                    "w-full h-full rounded-lg overflow-hidden shadow-xl",
-                    isMyTurn && gameState.turnPhase === 'draw' && "ring-4 ring-blue-500/30"
-                  )}>
-                    <CardView card={gameState.discardPile[gameState.discardPile.length - 1]} />
+                  <div className="relative w-full h-full">
+                    {gameState.discardPile.slice(-6).map((card, i) => {
+                      const hash = card.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+                      const rot = (hash % 20) - 10;
+                      const offX = (hash % 10) - 5;
+                      const offY = (hash % 10) - 5;
+                      
+                      return (
+                        <motion.div
+                          key={card.id}
+                          layoutId={card.id}
+                          transition={{ duration: 0.5, ease: "easeInOut" }}
+                          className="absolute inset-0 p-[2px] bg-white shadow-sm border-[5px] border-white rounded-xl"
+                          style={{
+                            rotate: rot,
+                            x: offX,
+                            y: offY,
+                            zIndex: i
+                          }}
+                        >
+                          <CardView card={card} />
+                        </motion.div>
+                      );
+                    })}
                   </div>
                 ) : (
-                  <div className="w-full h-full rounded-lg border-2 border-dashed border-white/10 flex items-center justify-center">
-                    <span className="text-white/10 text-[8px] font-mono uppercase tracking-widest">Empty</span>
-                  </div>
+                  <span className="text-slate-300 text-sm font-bold tracking-widest uppercase">Empty</span>
                 )}
               </button>
-              <span className="text-[8px] font-mono text-white/60 uppercase tracking-widest bg-black/30 px-1.5 py-0.5 rounded">Discard</span>
+              <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Discard</span>
             </div>
           </div>
         </div>
       </main>
-
-      <footer className="p-1.5 bg-slate-900 border-t border-slate-800 shrink-0">
-        <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center gap-2">
-          <div className="text-center md:text-left shrink-0">
-            <p className="text-[8px] font-mono text-slate-500 uppercase tracking-widest mb-0">Sum</p>
-            <p className="text-xl font-display font-bold text-white leading-none">
-              {me ? calculateHandSum(me.hand) : 0}
-            </p>
-          </div>
-
-          <div className="flex-1 flex justify-center gap-1 overflow-x-auto no-scrollbar py-0.5">
-            {me?.hand.map((card) => (
-              <motion.div
-                key={card.id}
-                layoutId={card.id}
-                onClick={() => toggleCardSelection(card.id)}
-                className={cn(
-                  "relative w-12 h-16 md:w-14 md:h-20 transition-all duration-200 cursor-pointer shrink-0",
-                  selectedCardIds.includes(card.id) && "-translate-y-3 ring-2 ring-blue-500 rounded-sm shadow-[0_0_10px_rgba(59,130,246,0.5)]"
-                )}
-              >
-                <CardView card={card} />
-              </motion.div>
-            ))}
-          </div>
-
-          <div className="flex gap-1.5 shrink-0">
-            <button 
-              onClick={handleDiscard}
-              disabled={!isMyTurn || gameState.turnPhase !== 'discard' || selectedCardIds.length === 0}
-              className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold rounded-md transition-all flex items-center justify-center gap-1.5 text-[10px]"
-            >
-              <ArrowRight className="w-3 h-3" />
-              Discard ({selectedCardIds.length})
-            </button>
-            <button 
-              onClick={handleShow}
-              disabled={!isMyTurn || gameState.turnsCompletedInRound < gameState.players.length * 2}
-              className="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold rounded-md transition-all flex items-center justify-center gap-1.5 text-[10px]"
-            >
-              <Trophy className="w-3 h-3" />
-              Show
-            </button>
-          </div>
-        </div>
-      </footer>
 
       <AnimatePresence>
         {(gameState.status === 'round_end' || gameState.status === 'game_end') && (
           <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="fixed inset-0 z-[200] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4"
+            className="fixed inset-0 z-[200] bg-slate-900/40 backdrop-blur-md flex items-center justify-center p-4"
           >
             <motion.div 
-              initial={{ scale: 0.9, y: 20 }}
+              initial={{ scale: 0.95, y: 10 }}
               animate={{ scale: 1, y: 0 }}
-              className="w-full max-w-xl bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-2xl max-h-[90vh] flex flex-col"
+              className="w-full max-w-xl bg-white border border-slate-200 rounded-[32px] p-6 shadow-2xl max-h-[90vh] flex flex-col"
             >
-              <div className="text-center mb-4 shrink-0">
-                <h2 className="text-2xl font-display font-bold text-white mb-1">
-                  {gameState.status === 'game_end' ? "Match Results" : `Round ${gameState.roundNumber} Results`}
+              <div className="text-center mb-6 shrink-0">
+                <h2 className="text-3xl font-black text-slate-800 tracking-tight mb-2">
+                  {gameState.status === 'game_end' ? "Final Results" : `Round ${gameState.roundNumber} Results`}
                 </h2>
-                <p className="text-xs text-slate-400">{gameState.lastAction}</p>
+                <div className="inline-block bg-slate-100 px-4 py-1.5 rounded-full border border-slate-200 text-sm font-bold text-slate-600">
+                  {gameState.lastAction}
+                </div>
               </div>
 
-              <div className="space-y-2 mb-4 overflow-y-auto no-scrollbar flex-1">
+              <div className="space-y-3 mb-6 overflow-y-auto no-scrollbar flex-1 px-2">
                 {gameState.players.sort((a, b) => a.score - b.score).map((player, idx) => (
-                  <div key={player.id} className="bg-slate-950 border border-slate-800 p-2 rounded-xl flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-slate-900 flex items-center justify-center font-bold text-blue-400 text-sm">
+                  <div key={player.id} className="bg-slate-50 border border-slate-200 p-3 rounded-2xl flex items-center gap-4">
+                    <div className="w-10 h-10 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center font-black text-slate-800">
                       {idx + 1}
                     </div>
                     <div className="flex-1">
-                      <p className="text-sm text-white font-bold leading-tight">{player.name} {player.id === socket.id && "(You)"}</p>
-                      <div className="flex gap-1 mt-0.5">
+                      <p className="text-sm text-slate-800 font-bold">{player.name} {player.id === socket.id && <span className="text-slate-400">(You)</span>}</p>
+                      <div className="flex gap-1.5 mt-1.5">
                         {player.hand.map(c => (
-                          <span key={c.id} className="text-[8px] font-mono bg-slate-800 px-1 py-0.5 rounded text-slate-400">
+                          <span key={c.id} className="text-[10px] font-bold bg-white border border-slate-200 shadow-sm px-1.5 py-0.5 rounded text-slate-600">
                             {c.rank}{getSuitSymbol(c.suit)}
                           </span>
                         ))}
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-[8px] font-mono text-slate-500 uppercase">Total Score</p>
-                      <p className="text-lg font-bold text-white leading-tight">{player.score}</p>
-                      <p className="text-[8px] text-slate-500">Round: {player.roundScores[player.roundScores.length - 1]}</p>
+                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Total Score</p>
+                      <p className="text-xl font-black text-slate-800">{player.score}</p>
+                      <p className="text-[10px] font-medium text-slate-500">Round: {player.roundScores[player.roundScores.length - 1]}</p>
                     </div>
                   </div>
                 ))}
               </div>
 
-              <div className="shrink-0">
+              <div className="shrink-0 pt-2">
                 {gameState.status === 'game_end' ? (
                   <button 
                     onClick={() => window.location.reload()}
-                    className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl transition-all flex items-center justify-center gap-2 text-sm"
+                    className="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-md"
                   >
-                    <RotateCcw className="w-4 h-4" />
+                    <RotateCcw className="w-5 h-5" />
                     Play Again
                   </button>
                 ) : (
                   <button 
                     onClick={handleNextRound}
-                    className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition-all flex items-center justify-center gap-2 text-sm"
+                    className="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-md"
                   >
                     Next Round
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-5 h-5" />
                   </button>
                 )}
               </div>
@@ -562,35 +579,37 @@ function CardView({ card, faceDown }: { card: Card; faceDown?: boolean }) {
 
   if (faceDown) {
     return (
-      <div className="card-back">
-        <div className="w-6 h-6 md:w-8 md:h-8 rounded-full border border-blue-300/30 flex items-center justify-center">
-          <Layers className="text-blue-300/30 w-3 h-3 md:w-4 md:h-4" />
-        </div>
+      <div className="w-full h-full shadow-sm bg-slate-100 flex items-center justify-center rounded-xl">
+        <Layers className="text-slate-300 w-6 h-6" />
       </div>
     );
   }
 
   if (imgError) {
     const symbol = getSuitSymbol(card.suit);
+    const isRed = card.suit === 'hearts' || card.suit === 'diamonds';
     return (
-      <div className="w-full h-full flex flex-col items-center justify-between p-1 bg-white rounded-sm text-slate-900 shadow-sm">
+      <div className={cn(
+        "w-full h-full flex flex-col items-center justify-between p-2 bg-white rounded-xl",
+        isRed ? "text-red-500" : "text-slate-800"
+      )}>
         <div className="w-full flex justify-start">
-          <span className="text-[10px] font-bold leading-none">{card.rank}</span>
+          <span className="text-xs md:text-sm font-bold leading-none">{card.rank}</span>
         </div>
-        <div className="text-sm">{symbol}</div>
+        <div className="text-2xl md:text-3xl">{symbol}</div>
         <div className="w-full flex justify-end rotate-180">
-          <span className="text-[10px] font-bold leading-none">{card.rank}</span>
+          <span className="text-xs md:text-sm font-bold leading-none">{card.rank}</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="w-full h-full">
+    <div className="w-full h-full bg-transparent flex items-center justify-center overflow-hidden rounded-xl">
       <img 
         src={imageUrl} 
         alt={`${card.rank} of ${card.suit}`}
-        className="w-full h-full object-contain"
+        className="w-full h-full object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.05)] scale-[1.05]"
         onError={() => setImgError(true)}
         referrerPolicy="no-referrer"
       />
