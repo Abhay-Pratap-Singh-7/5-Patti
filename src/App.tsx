@@ -25,6 +25,22 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [selectedCardIds, setSelectedCardIds] = useState<string[]>([]);
   const [isJoined, setIsJoined] = useState(false);
+  const [handShakeKey, setHandShakeKey] = useState(0);
+  const [pilesShakeKey, setPilesShakeKey] = useState(0);
+
+  const shakeAnimation = {
+    x: [0, -20, 20, -20, 20, -20, 20, 0],
+    transition: { duration: 0.5 }
+  };
+
+  const jiggleAnimation = {
+    x: [0, -5, 5, -5, 5, 0],
+    transition: { 
+      duration: 0.5, 
+      repeat: Infinity,
+      repeatDelay: 1
+    }
+  };
 
   useEffect(() => {
     socket.on('game_state', (state: GameState) => {
@@ -56,11 +72,20 @@ export default function App() {
 
   const handleDraw = (source: 'deck' | 'discard') => {
     if (!gameState) return;
+    if (isMyTurn && gameState.turnPhase === 'discard') {
+      setHandShakeKey(prev => prev + 1);
+      return;
+    }
     socket.emit('draw_card', { roomId: gameState.id, source });
   };
 
   const handleDiscard = () => {
-    if (!gameState || selectedCardIds.length === 0) return;
+    if (!gameState) return;
+    if (isMyTurn && gameState.turnPhase === 'draw') {
+      setPilesShakeKey(prev => prev + 1);
+      return;
+    }
+    if (selectedCardIds.length === 0) return;
     socket.emit('discard_cards', { roomId: gameState.id, cardIds: selectedCardIds });
     setSelectedCardIds([]);
   };
@@ -76,7 +101,12 @@ export default function App() {
   };
 
   const toggleCardSelection = (cardId: string) => {
-    if (!gameState || gameState.turnPhase !== 'discard') return;
+    if (!gameState) return;
+    if (isMyTurn && gameState.turnPhase === 'draw') {
+      setPilesShakeKey(prev => prev + 1);
+      return;
+    }
+    if (gameState.turnPhase !== 'discard') return;
     const currentPlayer = gameState.players[gameState.currentTurnIndex];
     if (currentPlayer.id !== socket.id) return;
 
@@ -282,10 +312,17 @@ export default function App() {
           <motion.div 
             key={gameState.currentTurnIndex + gameState.turnPhase}
             initial={{ y: -10, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
+            animate={isMyTurn ? {
+              y: 0, 
+              opacity: 1,
+              ...jiggleAnimation
+            } : {
+              y: 0,
+              opacity: 1
+            }}
             className={cn(
               "px-3 sm:px-5 py-2 sm:py-3 rounded-xl sm:rounded-2xl border shadow-sm flex items-center gap-2 sm:gap-3 transition-colors",
-              isMyTurn ? "bg-slate-800 border-slate-700 text-white shadow-md" : "bg-white/90 backdrop-blur-sm border-slate-200 text-slate-800"
+              isMyTurn ? "bg-slate-800 border-slate-700 text-white shadow-md font-bold" : "bg-white/90 backdrop-blur-sm border-slate-200 text-slate-800"
             )}
           >
             <div>
@@ -337,14 +374,18 @@ export default function App() {
               return (
                 <div 
                    key={player.id} 
-                   className="absolute flex flex-col md:flex-row items-center md:items-end gap-3 sm:gap-4 md:gap-8 z-30 w-full max-w-4xl px-4 justify-center"
-                   style={{ left: '50%', bottom: '2%', transform: 'translateX(-50%)' }}
+                   className="absolute flex flex-col md:flex-row items-center md:items-end gap-3 sm:gap-4 md:gap-8 z-30 w-full max-w-4xl px-4 justify-center bottom-[8%] sm:bottom-[6%] md:bottom-[2%]"
+                   style={{ left: '50%', transform: 'translateX(-50%)' }}
                 >
                   <div className="bg-slate-800/90 backdrop-blur-sm border border-slate-700 px-6 sm:px-8 py-2 md:w-64 rounded-full shadow-lg flex items-center justify-center gap-3 md:mb-6">
                     <p className="text-xs font-bold text-white text-center">HAND SUM: {calculateHandSum(player.hand)}</p>
                   </div>
 
-                  <div className="flex -space-x-4 sm:space-x-2 md:space-x-3 relative">
+                  <motion.div 
+                    animate={isMe && handShakeKey > 0 ? shakeAnimation : {}}
+                    key={`hand-shake-${handShakeKey}`}
+                    className="flex -space-x-4 sm:space-x-2 md:space-x-3 relative"
+                  >
                     {player.hand.map((card) => (
                       <motion.div
                         key={card.id}
@@ -353,16 +394,16 @@ export default function App() {
                         transition={{ duration: 0.5, ease: "easeInOut" }}
                         onClick={() => toggleCardSelection(card.id)}
                          className={cn(
-                          "relative w-14 h-20 sm:w-20 sm:h-28 md:w-28 md:h-40 lg:w-32 lg:h-48 transition-all duration-300 cursor-pointer bg-white shadow-md shrink-0 border-[3px] sm:border-[5px] border-white rounded-lg sm:rounded-xl",
+                          "relative w-12 h-18 sm:w-20 sm:h-28 md:w-28 md:h-40 lg:w-32 lg:h-48 transition-all duration-300 cursor-pointer bg-white shadow-md shrink-0 border-[3px] sm:border-[5px] border-white rounded-lg sm:rounded-xl",
                           selectedCardIds.includes(card.id) && "-translate-y-4 sm:-translate-y-6 shadow-xl ring-2 sm:ring-4 ring-slate-100"
                         )}
                       >
                         <CardView card={card} />
                       </motion.div>
                     ))}
-                  </div>
+                  </motion.div>
 
-                  <div className="grid grid-cols-2 md:flex md:flex-col gap-2 w-full max-w-[320px] md:w-auto justify-center md:mb-6">
+                  <div className="grid grid-cols-2 lg:flex lg:flex-col gap-2 w-full max-w-[320px] lg:w-auto justify-center mb-8 lg:mb-6">
                     <button 
                       onClick={handleDiscard}
                       disabled={!isMyTurn || gameState.turnPhase !== 'discard' || selectedCardIds.length === 0}
@@ -417,7 +458,11 @@ export default function App() {
           })}
 
           {/* Center Piles */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-4 sm:gap-8 lg:gap-20 z-10 w-full max-w-6xl justify-center scale-90 sm:scale-100">
+          <motion.div 
+            animate={pilesShakeKey > 0 ? shakeAnimation : {}}
+            key={`piles-shake-${pilesShakeKey}`}
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-4 sm:gap-8 lg:gap-20 z-10 w-full max-w-6xl justify-center scale-90 sm:scale-100"
+          >
             {/* Draw Pile */}
             <div className="flex flex-col items-center gap-3">
               <button 
@@ -528,7 +573,7 @@ export default function App() {
               </div>
               <span className="text-[10px] font-bold text-amber-500 uppercase tracking-widest text-center whitespace-nowrap leading-tight">Just<br/>Discarded</span>
             </div>
-          </div>
+          </motion.div>
         </div>
       </main>
 
