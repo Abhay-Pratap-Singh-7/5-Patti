@@ -326,8 +326,9 @@ export default function App() {
                 const ratio = (relIdx - 1) / (totalOthers - 1);
                 angle = Math.PI + ratio * Math.PI;
               }
-              const rx = 42; 
-              const ry = 36; 
+              const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+              const rx = isMobile ? 38 : 42; 
+              const ry = isMobile ? 34 : 36; 
               x = 50 + rx * Math.cos(angle);
               y = 50 + ry * Math.sin(angle);
             }
@@ -343,7 +344,7 @@ export default function App() {
                     <p className="text-xs font-bold text-slate-800 text-center">Sum: {calculateHandSum(player.hand)}</p>
                   </div>
 
-                  <div className="flex gap-2 md:gap-3 relative">
+                  <div className="flex -space-x-4 sm:space-x-2 md:space-x-3 relative">
                     {player.hand.map((card) => (
                       <motion.div
                         key={card.id}
@@ -351,9 +352,9 @@ export default function App() {
                         animate={{ scale: 1 }}
                         transition={{ duration: 0.5, ease: "easeInOut" }}
                         onClick={() => toggleCardSelection(card.id)}
-                        className={cn(
-                          "relative w-20 h-32 sm:w-24 sm:h-36 md:w-28 md:h-40 lg:w-32 lg:h-48 transition-all duration-300 cursor-pointer bg-white shadow-md shrink-0 border-[5px] border-white rounded-xl",
-                          selectedCardIds.includes(card.id) && "-translate-y-6 shadow-xl ring-4 ring-slate-100"
+                         className={cn(
+                          "relative w-14 h-20 sm:w-20 sm:h-28 md:w-28 md:h-40 lg:w-32 lg:h-48 transition-all duration-300 cursor-pointer bg-white shadow-md shrink-0 border-[3px] sm:border-[5px] border-white rounded-lg sm:rounded-xl",
+                          selectedCardIds.includes(card.id) && "-translate-y-4 sm:-translate-y-6 shadow-xl ring-2 sm:ring-4 ring-slate-100"
                         )}
                       >
                         <CardView card={card} />
@@ -361,25 +362,25 @@ export default function App() {
                     ))}
                   </div>
 
-                  <div className="flex flex-row md:flex-col gap-2 w-full md:w-auto justify-center md:mb-6">
+                  <div className="grid grid-cols-2 md:flex md:flex-col gap-2 w-full max-w-[320px] md:w-auto justify-center md:mb-6">
                     <button 
                       onClick={handleDiscard}
                       disabled={!isMyTurn || gameState.turnPhase !== 'discard' || selectedCardIds.length === 0}
-                      className="flex-1 md:flex-none px-5 py-3 bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-white text-sm font-bold rounded-full transition-all flex items-center justify-center gap-2 shadow-md"
+                      className="px-4 py-2 bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-white text-[11px] sm:text-sm font-bold rounded-full transition-all flex items-center justify-center gap-1.5 shadow-md"
                     >
-                      <ArrowRight className="w-4 h-4" /> Discard ({selectedCardIds.length})
+                      <ArrowRight className="w-3.5 h-3.5" /> Discard ({selectedCardIds.length})
                     </button>
                     <button 
                       onClick={handleShow}
                       disabled={!isMyTurn || gameState.turnsCompletedInRound < gameState.players.length * 2}
-                      className="flex-1 md:flex-none px-5 py-3 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed text-slate-800 text-sm font-bold rounded-full transition-all flex items-center justify-center gap-2 shadow-sm"
+                      className="px-4 py-2 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed text-slate-800 text-[11px] sm:text-sm font-bold rounded-full transition-all flex items-center justify-center gap-1.5 shadow-sm border border-slate-200"
                     >
-                      <Trophy className="w-4 h-4 text-amber-500" /> Show
+                      <Trophy className="w-3.5 h-3.5 text-amber-500" /> Show
                     </button>
                     
                     {/* Mobile Only Stats */}
-                    <div className="md:hidden flex-1 bg-white px-3 py-3 rounded-full shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap overflow-hidden">
-                       <span className="text-[10px] font-bold">Sum: {calculateHandSum(player.hand)}</span>
+                    <div className="col-span-2 md:hidden bg-white/60 backdrop-blur-sm border border-slate-200 px-3 py-1.5 rounded-full shadow-sm flex items-center justify-center gap-1.5">
+                       <span className="text-[11px] font-black tracking-tight text-slate-700">HAND SUM: {calculateHandSum(player.hand)}</span>
                     </div>
                   </div>
                 </div>
@@ -428,7 +429,7 @@ export default function App() {
                 onClick={() => handleDraw('deck')}
                 disabled={!isMyTurn || gameState.turnPhase !== 'draw' || gameState.status !== 'playing'}
                 className={cn(
-                  "w-24 h-36 md:w-28 md:h-40 bg-white shadow-md flex items-center justify-center transition-all relative",
+                  "w-16 h-24 sm:w-24 sm:h-36 md:w-28 md:h-40 bg-white shadow-md flex items-center justify-center transition-all relative border-[3px] sm:border-[5px] border-white rounded-lg sm:rounded-xl",
                   isMyTurn && gameState.turnPhase === 'draw' && "hover:-translate-y-2 cursor-pointer ring-4 ring-slate-100 shadow-xl",
                   "disabled:opacity-80 disabled:cursor-not-allowed"
                 )}
@@ -459,7 +460,7 @@ export default function App() {
                 onClick={() => handleDraw('discard')}
                 disabled={!isMyTurn || gameState.turnPhase !== 'draw' || gameState.status !== 'playing' || gameState.discardPile.length === 0}
                 className={cn(
-                  "w-24 h-36 md:w-28 md:h-40 transition-all relative bg-white shadow-md flex items-center justify-center",
+                  "w-16 h-24 sm:w-24 sm:h-36 md:w-28 md:h-40 transition-all relative bg-white shadow-md flex items-center justify-center border-[3px] sm:border-[5px] border-white rounded-lg sm:rounded-xl",
                   isMyTurn && gameState.turnPhase === 'draw' && gameState.discardPile.length > 0 && "hover:-translate-y-2 cursor-pointer ring-4 ring-slate-100 shadow-xl",
                   "disabled:opacity-80 disabled:cursor-not-allowed"
                 )}
